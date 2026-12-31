@@ -766,6 +766,10 @@ while it equals `latestVersion`).
 
 `AppsProviderInstall` extension handles the full pipeline:
 - `downloadApp(...)` → file or `DownloadedDir` (xAPK/zip/tarball get extracted).
+- A downloaded file stays in `apkDir` until it is installed, so a cancelled install can be
+  retried without downloading it again (#1978). Its name is keyed to the app ID, download URL
+  and `latestVersion`, so it is never reused for another asset or version, and the next
+  download for the same app removes the older files.
 - Tarballs are extracted from supported compression formats (gzip, bzip2, xz) into
   split APK directories.
 - `installApk` / `installApkDir` select the installer strategy (`StockInstaller`,
