@@ -1,0 +1,89 @@
+name: Install cache check
+on:
+  push:
+    branches: [ci-install-cache]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { submodules: true }
+      - run: echo "$PWD/.flutter/bin" >> $GITHUB_PATH
+      - run: git -C .flutter fetch -q --depth 1 origin refs/tags/3.50.1:refs/tags/3.50.1
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - run: flutter analyze
+      - run: flutter test
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { submodules: true }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: { distribution: temurin, java-version: '21' }
+      - run: echo "$PWD/.flutter/bin" >> $GITHUB_PATH
+      - run: git -C .flutter fetch -q --depth 1 origin refs/tags/3.50.1:refs/tags/3.50.1
+      - run: flutter pub get && flutter build apk --debug --flavor normal --target-platform android-arm64
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: obtainium-install-cache-test-arm64
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { code: main, suites: install_cancel_cache_test.dart }
+          - { code: main, suites: real_prompt_test.dart }
+          - { code: fix, suites: real_prompt_test.dart }
+          - { code: fix, suites: install_cancel_cache_test.dart redirected_zip_test.dart smoke_test.dart }
+          - { code: fix, suites: install_update_test.dart install_as_downloaded_test.dart signing_cert_test.dart add_remove_app_test.dart }
+    name: emulator (${{ matrix.code }}, ${{ matrix.suites }})
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { submodules: true }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: { distribution: temurin, java-version: '21' }
+      - run: echo "$PWD/.flutter/bin" >> $GITHUB_PATH
+      - run: git -C .flutter fetch -q --depth 1 origin refs/tags/3.50.1:refs/tags/3.50.1
+      - name: Put the original install code back
+        if: matrix.code == 'main'
+        run: |
+          git fetch -q --depth 1 https://github.com/ImranR98/Obtainium 6d104b8a485e03a9c6d9ef8b6986f55b5291cc2e
+          git checkout FETCH_HEAD -- lib
+      - name: Select suites
+        run: |
+          python3 - "${{ matrix.suites }}" <<'PY'
+          import re,sys
+          p='tool/e2e.sh'; s=open(p).read()
+          suites=sys.argv[1].split()
+          inst=[x for x in suites if x in('install_update_test.dart','install_as_downloaded_test.dart','signing_cert_test.dart')]
+          s=re.sub(r'PHONE_SUITES=\(\n.*?\n\)','PHONE_SUITES=('+' '.join(x for x in suites if x not in inst)+')',s,count=1,flags=re.S)
+          s=re.sub(r'INSTALL_SUITES=\(\n.*?\n\)','INSTALL_SUITES=('+' '.join(inst)+')',s,count=1,flags=re.S)
+          open(p,'w').write(s)
+          PY
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: flutter pub get && flutter build apk --debug --flavor normal --target-platform android-x64
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .ci/run.sh "${{ matrix.suites }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: log-${{ strategy.job-index }}
+          path: |
+            e2e.log
+            press.log
+            shots
