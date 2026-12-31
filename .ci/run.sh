@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -o pipefail
-adb install -r -g build/app/outputs/flutter-apk/app-normal-debug.apk
 mkdir -p shots
 adb logcat -c; adb logcat > logcat.txt 2>&1 & L=$!
 (for i in $(seq 1 40); do sleep 15; adb exec-out screencap -p > "shots/t$(printf %03d $i).png"; done) & C=$!

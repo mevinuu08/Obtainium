@@ -45,7 +45,7 @@ jobs:
           - { code: main, suites: install_cancel_cache_test.dart }
           - { code: main, suites: real_prompt_test.dart }
           - { code: fix, suites: real_prompt_test.dart }
-          - { code: fix, suites: install_cancel_cache_test.dart redirected_zip_test.dart smoke_test.dart }
+          - { code: fix, suites: install_cancel_cache_test.dart redirected_zip_test.dart }
           - { code: fix, suites: install_update_test.dart add_remove_app_test.dart }
           - { code: fix, suites: install_as_downloaded_test.dart }
           - { code: main, suites: install_as_downloaded_test.dart }
@@ -70,12 +70,11 @@ jobs:
           p='tool/e2e.sh'; s=open(p).read()
           suites=sys.argv[1].split()
           inst=[x for x in suites if x in('install_update_test.dart','install_as_downloaded_test.dart','signing_cert_test.dart')]
-          s=re.sub(r'PHONE_SUITES=\(\n.*?\n\)','PHONE_SUITES=('+' '.join(x for x in suites if x not in inst)+')',s,count=1,flags=re.S)
+          s=re.sub(r'PHONE_SUITES=\(\n.*?\n\)','PHONE_SUITES=(smoke_test.dart '+' '.join(x for x in suites if x not in inst)+')',s,count=1,flags=re.S)
           s=re.sub(r'INSTALL_SUITES=\(\n.*?\n\)','INSTALL_SUITES=('+' '.join(inst)+')',s,count=1,flags=re.S)
           open(p,'w').write(s)
           PY
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: bash tool/e2e_assets.sh > /dev/null && ls -la ~/.android
       - run: flutter pub get && flutter build apk --debug --flavor normal --target-platform android-x64
       - uses: reactivecircus/android-emulator-runner@v2
         with:
