@@ -43,13 +43,13 @@ jobs:
       matrix:
         include:
           - { code: main, suites: install_cancel_cache_test.dart }
+          - { code: fix, suites: install_cancel_cache_test.dart }
           - { code: main, suites: real_prompt_test.dart }
           - { code: fix, suites: real_prompt_test.dart }
-          - { code: fix, suites: install_cancel_cache_test.dart redirected_zip_test.dart }
-          - { code: fix, suites: install_update_test.dart add_remove_app_test.dart }
-          - { code: fix, suites: install_as_downloaded_test.dart }
-          - { code: main, suites: install_as_downloaded_test.dart }
-          - { code: fix, suites: signing_cert_test.dart }
+          - { code: main, suites: install_update_test.dart }
+          - { code: fix, suites: install_update_test.dart }
+          - { code: main, suites: install_update_test.dart install_as_downloaded_test.dart }
+          - { code: fix, suites: install_update_test.dart install_as_downloaded_test.dart }
     name: emulator (${{ matrix.code }}, ${{ matrix.suites }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

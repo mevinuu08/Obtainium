@@ -3,6 +3,7 @@
 want=(Cancel Cancel Cancel Install)
 for w in "${want[@]}"; do
   for _ in $(seq 1 1200); do
+    if ! adb shell dumpsys window 2>/dev/null | grep mCurrentFocus | grep -qi packageinstaller; then sleep 0.5; continue; fi
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
     xml=$(adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r')
     if grep -qi 'packageinstaller' <<<"$xml"; then

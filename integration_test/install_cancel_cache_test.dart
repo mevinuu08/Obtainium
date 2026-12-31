@@ -29,9 +29,9 @@ void main() {
     final apkBytes = await _fetchBytes('$e2eBaseUrl/testapp-v2.apk');
     final xapkBytes = _zipContaining('$e2eTestPackageId.apk', apkBytes);
     final served = <String, List<int>>{
-      '/app.apk': apkBytes,
       '/app.xapk': xapkBytes,
       '/app.zip': xapkBytes,
+      '/app.apk': apkBytes,
     };
     var sendLength = true;
     var requests = 0;
