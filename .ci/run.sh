@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -o pipefail
 mkdir -p shots
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c; adb logcat > logcat.txt 2>&1 & L=$!
 (for i in $(seq 1 40); do sleep 15; adb exec-out screencap -p > "shots/t$(printf %03d $i).png"; done) & C=$!
 flag=--no-install

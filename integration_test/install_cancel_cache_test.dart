@@ -14,10 +14,6 @@ const _installerChannel = MethodChannel('android_package_installer');
 const _statusSuccess = 0;
 const _statusAborted = 3;
 
-/// #1978: a file whose install was cancelled must be reused by the next
-/// attempt instead of being downloaded again, but only for the same version.
-/// The system prompt can't be driven from here, so the installer's reply is
-/// faked; the download, extraction and package parsing are real.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 

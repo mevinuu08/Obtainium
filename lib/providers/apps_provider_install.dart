@@ -778,7 +778,13 @@ extension AppsProviderInstall on AppsProvider {
         throw errors;
       }
     } finally {
-      unawaited(dir.extracted.delete(recursive: true));
+      try {
+        await dir.extracted.delete(recursive: true);
+      } catch (e) {
+        AppLogger.warn(
+          'Failed to delete extracted files for ${dir.appId}: ${e.toString()}',
+        );
+      }
     }
     return somethingInstalled;
   }

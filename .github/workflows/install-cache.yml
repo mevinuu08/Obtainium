@@ -6,7 +6,6 @@ permissions:
   contents: read
 jobs:
   checks:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -19,7 +18,6 @@ jobs:
       - run: flutter analyze
       - run: flutter test
   apk:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -42,15 +40,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { code: main, suites: install_cancel_cache_test.dart }
-          - { code: fix, suites: install_cancel_cache_test.dart }
-          - { code: main, suites: real_prompt_test.dart }
-          - { code: fix, suites: real_prompt_test.dart }
-          - { code: main, suites: install_update_test.dart }
-          - { code: fix, suites: install_update_test.dart }
-          - { code: main, suites: install_update_test.dart install_as_downloaded_test.dart }
-          - { code: fix, suites: install_update_test.dart install_as_downloaded_test.dart }
-    name: emulator (${{ matrix.code }}, ${{ matrix.suites }})
+          - { code: main, n: 1, suites: install_cancel_cache_test.dart }
+          - { code: fix, n: 1, suites: install_cancel_cache_test.dart }
+          - { code: fix, n: 2, suites: install_cancel_cache_test.dart redirected_zip_test.dart }
+          - { code: fix, n: 3, suites: install_cancel_cache_test.dart install_as_downloaded_test.dart signing_cert_test.dart }
+          - { code: main, n: 1, suites: real_prompt_test.dart }
+          - { code: fix, n: 1, suites: real_prompt_test.dart }
+          - { code: main, n: 1, suites: install_update_test.dart }
+          - { code: fix, n: 1, suites: install_update_test.dart }
+    name: emulator (${{ matrix.code }} ${{ matrix.n }}, ${{ matrix.suites }})
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: { submodules: true }
